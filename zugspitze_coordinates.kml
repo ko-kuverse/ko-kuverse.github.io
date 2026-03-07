@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2">
+    <Document id="1">
+        <Placemark id="3">
+            <name>D0800</name>
+            <Point id="2">
+                <coordinates>10.979567,47.416916,2675.83</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="5">
+            <name>D0820</name>
+            <Point id="4">
+                <coordinates>10.979314,47.416906,2678.6</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="7">
+            <name>D0841</name>
+            <Point id="6">
+                <coordinates>10.979061,47.416896,2681.37</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="9">
+            <name>D0861</name>
+            <Point id="8">
+                <coordinates>10.978818,47.41693,2684.5</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="11">
+            <name>D0882</name>
+            <Point id="10">
+                <coordinates>10.978587,47.416954,2687.05</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="13">
+            <name>D0902</name>
+            <Point id="12">
+                <coordinates>10.978278,47.41691,2690.04</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="15">
+            <name>D0922</name>
+            <Point id="14">
+                <coordinates>10.978001,47.416942,2693.6</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="17">
+            <name>D0943</name>
+            <Point id="16">
+                <coordinates>10.977733,47.41692,2696.92</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="19">
+            <name>D0963</name>
+            <Point id="18">
+                <coordinates>10.977509,47.416901,2700.31</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="21">
+            <name>D0984</name>
+            <Point id="20">
+                <coordinates>10.977368,47.417001,2705.6</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="23">
+            <name>D1004</name>
+            <Point id="22">
+                <coordinates>10.977122,47.416961,2708.57</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="25">
+            <name>D1025</name>
+            <Point id="24">
+                <coordinates>10.976947,47.416942,2710.49</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="27">
+            <name>D1045</name>
+            <Point id="26">
+                <coordinates>10.976798,47.417082,2713.44</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="29">
+            <name>D1065</name>
+            <Point id="28">
+                <coordinates>10.976523,47.417102,2716.85</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="31">
+            <name>D1086</name>
+            <Point id="30">
+                <coordinates>10.976474,47.41712,2718.88</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="33">
+            <name>D1106</name>
+            <Point id="32">
+                <coordinates>10.976699,47.417195,2721.64</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="35">
+            <name>D1127</name>
+            <Point id="34">
+                <coordinates>10.976924,47.417271,2724.41</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="37">
+            <name>D1147</name>
+            <Point id="36">
+                <coordinates>10.977159,47.417352,2727.35</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="39">
+            <name>D1168</name>
+            <Point id="38">
+                <coordinates>10.977405,47.417437,2730.47</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="41">
+            <name>D1188</name>
+            <Point id="40">
+                <coordinates>10.977651,47.417523,2733.6</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="43">
+            <name>D1208</name>
+            <Point id="42">
+                <coordinates>10.977896,47.417608,2736.72</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="45">
+            <name>D1229</name>
+            <Point id="44">
+                <coordinates>10.978131,47.417692,2739.67</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="47">
+            <name>D1249</name>
+            <Point id="46">
+                <coordinates>10.978355,47.417774,2742.44</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="49">
+            <name>D1270</name>
+            <Point id="48">
+                <coordinates>10.978598,47.417856,2745.72</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="51">
+            <name>D1290</name>
+            <Point id="50">
+                <coordinates>10.978826,47.417941,2748.71</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="53">
+            <name>D1310</name>
+            <Point id="52">
+                <coordinates>10.979057,47.418022,2752.09</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="55">
+            <name>D1331</name>
+            <Point id="54">
+                <coordinates>10.979294,47.418108,2755.21</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="57">
+            <name>D1351</name>
+            <Point id="56">
+                <coordinates>10.979539,47.418202,2757.86</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="59">
+            <name>D1372</name>
+            <Point id="58">
+                <coordinates>10.979754,47.418311,2761.46</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="61">
+            <name>D1392</name>
+            <Point id="60">
+                <coordinates>10.979967,47.418416,2765.03</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="63">
+            <name>D1413</name>
+            <Point id="62">
+                <coordinates>10.980179,47.418517,2768.58</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="65">
+            <name>D1433</name>
+            <Point id="64">
+                <coordinates>10.980393,47.418615,2770.99</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="67">
+            <name>D1453</name>
+            <Point id="66">
+                <coordinates>10.980611,47.418715,2773.41</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="69">
+            <name>D1474</name>
+            <Point id="68">
+                <coordinates>10.980838,47.418823,2776.51</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="71">
+            <name>D1494</name>
+            <Point id="70">
+                <coordinates>10.981052,47.418927,2778.99</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="73">
+            <name>D1515</name>
+            <Point id="72">
+                <coordinates>10.981272,47.419032,2781.83</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="75">
+            <name>D1535</name>
+            <Point id="74">
+                <coordinates>10.9815,47.419141,2785.32</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="77">
+            <name>D1555</name>
+            <Point id="76">
+                <coordinates>10.981692,47.419241,2788.23</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="79">
+            <name>D1576</name>
+            <Point id="78">
+                <coordinates>10.981597,47.419377,2790.85</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="81">
+            <name>D1596</name>
+            <Point id="80">
+                <coordinates>10.981642,47.419451,2791.85</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="83">
+            <name>D1617</name>
+            <Point id="82">
+                <coordinates>10.981708,47.419517,2792.7</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="85">
+            <name>D1637</name>
+            <Point id="84">
+                <coordinates>10.981774,47.419583,2793.55</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="87">
+            <name>D1658</name>
+            <Point id="86">
+                <coordinates>10.98184,47.41965,2794.4</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="89">
+            <name>D1678</name>
+            <Point id="88">
+                <coordinates>10.981916,47.419746,2797.14</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="91">
+            <name>D1698</name>
+            <Point id="90">
+                <coordinates>10.982013,47.41991,2804.29</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="93">
+            <name>D1719</name>
+            <Point id="92">
+                <coordinates>10.982113,47.419926,2806.72</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="95">
+            <name>D1739</name>
+            <Point id="94">
+                <coordinates>10.98231,47.419825,2813.97</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="97">
+            <name>D1760</name>
+            <Point id="96">
+                <coordinates>10.982508,47.419724,2821.21</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="99">
+            <name>D1780</name>
+            <Point id="98">
+                <coordinates>10.982674,47.419646,2827.0</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="101">
+            <name>D1801</name>
+            <Point id="100">
+                <coordinates>10.982747,47.419751,2831.97</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="103">
+            <name>D1821</name>
+            <Point id="102">
+                <coordinates>10.982837,47.419919,2840.24</coordinates>
+            </Point>
+        </Placemark>
+        <Placemark id="105">
+            <name>D1841</name>
+            <Point id="104">
+                <coordinates>10.982928,47.420087,2848.52</coordinates>
+            </Point>
+        </Placemark>
+    </Document>
+</kml>

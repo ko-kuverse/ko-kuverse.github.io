@@ -1,0 +1,71 @@
+from sklearn.decomposition import DictionaryLearning
+from sklearn.linear_model import Lasso
+import numpy as np
+import os
+import h5py
+from pathlib import Path
+import matplotlib.pyplot as plt
+
+
+def find_h5_files(root_dir):
+    root = Path(root_dir)
+    return sorted(str(p) for p in root.rglob('*.h5'))
+
+
+def load_das_data_from_h5(file_path):
+    with h5py.File(file_path, 'r') as h5f:
+        dataset_path = 'Acquisition/Raw[0]/RawData'
+        if dataset_path not in h5f:
+            raise KeyError(f"未找到数据集: {dataset_path}")
+        return h5f[dataset_path][:]
+
+# 自动扫描并加载 repo 中的 h5 文件
+repo_dir = 'd:/repo'
+h5_files = find_h5_files(repo_dir)
+
+if not h5_files:
+    raise FileNotFoundError(f"在 {repo_dir} 中未找到任何 .h5 文件")
+
+print('发现以下 h5 文件:')
+for i, p in enumerate(h5_files):
+    print(f'[{i}] {p}')
+
+# 默认使用第一个文件；你也可以改成其他索引
+selected_file = h5_files[0]
+print(f'\n使用文件: {selected_file}')
+
+das_data = load_das_data_from_h5(selected_file)
+print(f'DAS 数据形状: {das_data.shape}')
+
+# 假设你有一段含噪信号（单个通道）
+channel_index = 10 if das_data.shape[1] > 10 else 0
+signal_noisy = das_data[:, channel_index]  # 取通道
+
+# 步骤1：准备训练数据（可以取多段信号作为训练集）
+# 简单做法：将信号切成很多小段（如每段256点），作为样本
+def segment_signal(signal, seg_len=256):
+    n_seg = len(signal) // seg_len
+    return signal[:n_seg*seg_len].reshape(n_seg, seg_len)
+
+X_train = segment_signal(signal_noisy)  # shape: (n_samples, seg_len)
+
+# 步骤2：训练字典（无监督学习）
+dict_learner = DictionaryLearning(n_components=50, transform_algorithm='lasso_lars', 
+                                  alpha=0.1, fit_algorithm='lars')
+dict_learner.fit(X_train)
+dictionary = dict_learner.components_  # 学习到的原子
+
+# 步骤3：用Lasso对每个片段稀疏编码
+lasso = Lasso(alpha=0.1)
+# 对第一个片段进行重构
+sample = X_train[0]
+lasso.fit(dictionary.T, sample)  
+coef = lasso.coef_
+reconstructed = dictionary.T @ coef
+
+# 比较原始和重构信号
+plt.plot(sample, label='Noisy')
+plt.plot(reconstructed, label='Denoised')
+plt.legend()
+plt.title('Dictionary Learning Denoising')
+plt.show()

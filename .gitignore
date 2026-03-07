@@ -1,0 +1,16 @@
+*.npy
+*.csv
+*.h5
+*.txt
+*.zip
+*.crdownload
+*.pyc
+*.pdf
+
+data/*
+analysis/*
+!data/.gitkeep
+__pycache__/*
+.vscode/*
+
+!analysis/.gitkeep
