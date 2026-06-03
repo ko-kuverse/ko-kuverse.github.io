@@ -7,6 +7,12 @@
 *.pyc
 *.pdf
 
+# Frontend build artifacts
+node_modules/
+frontend/dist/
+frontend/.env.development.local
+frontend/.env.local
+
 data/*
 analysis/*
 !data/.gitkeep

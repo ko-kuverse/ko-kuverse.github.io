@@ -1,0 +1,203 @@
+{
+  "main": {
+    "id": "fc1240f5eb220697",
+    "type": "split",
+    "children": [
+      {
+        "id": "d0ce541f0ff8892f",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "d70fa03ba5cf8a0d",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "analysis/本地部署指导手册.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "本地部署指导手册"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "738911c94eae6635",
+    "type": "split",
+    "children": [
+      {
+        "id": "2259d2359a3890a1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "af4ab8d51837a26f",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "文件列表"
+            }
+          },
+          {
+            "id": "a68781fb72c1f004",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "搜索"
+            }
+          },
+          {
+            "id": "94299b07f63a162a",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "书签"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "7f5af2e3f9e2fd5b",
+    "type": "split",
+    "children": [
+      {
+        "id": "8e55541ffe53a5a0",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ba9031663c465b48",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "analysis/本地部署指导手册.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "本地部署指导手册 的反向链接列表"
+            }
+          },
+          {
+            "id": "2be07a8dd02badf9",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "analysis/本地部署指导手册.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "本地部署指导手册 的出链列表"
+            }
+          },
+          {
+            "id": "49c43a5d6eecba28",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "标签"
+            }
+          },
+          {
+            "id": "94f6ce1270af15b5",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "添加笔记属性"
+            }
+          },
+          {
+            "id": "4eb6d02c410a5f85",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "analysis/本地部署指导手册.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "本地部署指导手册 的大纲"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:打开快速切换": false,
+      "graph:查看关系图谱": false,
+      "canvas:新建白板": false,
+      "daily-notes:打开/创建今天的日记": false,
+      "templates:插入模板": false,
+      "command-palette:打开命令面板": false,
+      "bases:新建数据库": false
+    }
+  },
+  "active": "d70fa03ba5cf8a0d",
+  "lastOpenFiles": [
+    "frontend/dist/assets/WaterfallPlot-8Siaaeo2.js",
+    "frontend/dist/assets/WaterfallPlot-JhIHStV9.css",
+    "frontend/dist/assets/TemperatureChart-C2MZSlh5.css",
+    "frontend/dist/assets/TemperatureChart-BV3oR-dP.js",
+    "frontend/dist/assets/StrainChart-DdIA1xIR.css",
+    "frontend/dist/assets/StrainChart-CLj6FNMo.js",
+    "frontend/dist/assets/MineScene-DGFbuGTJ.js",
+    "frontend/dist/assets/MineScene-20iRiZq8.css",
+    "frontend/dist/assets/Index-xVTZHhL1.css",
+    "frontend/dist/assets/Index-NOm6lD3I.js",
+    "frontend/dist/assets/index-DXqPaWJ7.js",
+    "analysis/前端展示系统-需求分析报告.md",
+    "analysis/展示系统技术架构设计.md",
+    "analysis/数据字典.md"
+  ]
+}

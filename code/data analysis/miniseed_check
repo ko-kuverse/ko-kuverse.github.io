@@ -1,0 +1,460 @@
+import argparse
+import csv
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+from obspy import read
+from obspy.signal.trigger import classic_sta_lta, trigger_onset
+
+
+def interpolate_bad_samples(x, bad_mask):
+	"""Linearly interpolate flagged bad samples in-place copy."""
+	x = x.astype(np.float64, copy=True)
+	if not np.any(bad_mask):
+		return x
+
+	good_idx = np.where(~bad_mask)[0]
+	bad_idx = np.where(bad_mask)[0]
+
+	# Degenerate case: all samples are bad, return zeros to avoid crash.
+	if len(good_idx) == 0:
+		return np.zeros_like(x)
+
+	# Single good sample: fill all with the same value.
+	if len(good_idx) == 1:
+		x[:] = x[good_idx[0]]
+		return x
+
+	x[bad_idx] = np.interp(bad_idx, good_idx, x[good_idx])
+	return x
+
+
+def robust_despike(data, clip_abs=None, mad_k=10.0):
+	"""Detect clipping/spikes with absolute threshold + MAD rule and interpolate."""
+	x = data.astype(np.float64, copy=False)
+	med = np.median(x)
+	mad = np.median(np.abs(x - med))
+	sigma = 1.4826 * mad
+
+	bad = np.zeros(x.shape, dtype=bool)
+	if clip_abs is not None and clip_abs > 0:
+		bad |= np.abs(x) >= clip_abs
+
+	if sigma > 0:
+		bad |= np.abs(x - med) > (mad_k * sigma)
+
+	x_clean = interpolate_bad_samples(x, bad)
+	return x_clean, int(np.sum(bad)), float(sigma)
+
+
+def preprocess_trace(tr, fmin, fmax, clip_abs, mad_k, notch_freq, notch_width):
+	"""Apply despike, detrend and filtering to one trace."""
+	tr = tr.copy()
+	clean_data, n_bad, sigma = robust_despike(
+		tr.data,
+		clip_abs=clip_abs,
+		mad_k=mad_k,
+	)
+	tr.data = clean_data.astype(tr.data.dtype, copy=False)
+
+	tr.detrend("demean")
+	tr.detrend("linear")
+	tr.taper(max_percentage=0.02)
+
+	if notch_freq > 0:
+		f1 = max(0.001, notch_freq - notch_width)
+		f2 = notch_freq + notch_width
+		tr.filter("bandstop", freqmin=f1, freqmax=f2, corners=2, zerophase=True)
+
+	tr.filter("bandpass", freqmin=fmin, freqmax=fmax, corners=4, zerophase=True)
+	return tr, n_bad, sigma
+
+
+def detect_from_series(series, fs, sta_sec, lta_sec, thr_on, thr_off):
+	"""Run STA/LTA detection on a 1D array."""
+	nsta = max(1, int(sta_sec * fs))
+	nlta = max(nsta + 1, int(lta_sec * fs))
+	cft = classic_sta_lta(series.astype(np.float64, copy=False), nsta, nlta)
+	events = trigger_onset(cft, thr_on, thr_off)
+	return cft, events
+
+
+def build_multi_trace_series(stream, fmin, fmax, clip_abs, mad_k, notch_freq, notch_width):
+	"""Align traces to common time window, preprocess them, and aggregate to one detection series."""
+	if len(stream) == 0:
+		raise RuntimeError("No traces found in stream.")
+
+	# Keep traces at the same sample rate as first trace.
+	fs_ref = float(stream[0].stats.sampling_rate)
+	selected = []
+	for tr in stream:
+		if abs(float(tr.stats.sampling_rate) - fs_ref) < 1e-6:
+			selected.append(tr)
+
+	if len(selected) == 0:
+		raise RuntimeError("No traces with matching sample rate for aggregation.")
+
+	common_start = max(tr.stats.starttime for tr in selected)
+	common_end = min(tr.stats.endtime for tr in selected)
+	if common_end <= common_start:
+		raise RuntimeError("No common overlap window across traces.")
+
+	preprocessed = []
+	total_bad = 0
+	sigmas = []
+	trace_ids = []
+	for tr in selected:
+		tr_cut = tr.copy().trim(common_start, common_end, nearest_sample=False)
+		tr_filt, n_bad, sigma = preprocess_trace(
+			tr_cut,
+			fmin=fmin,
+			fmax=fmax,
+			clip_abs=clip_abs,
+			mad_k=mad_k,
+			notch_freq=notch_freq,
+			notch_width=notch_width,
+		)
+		preprocessed.append(tr_filt)
+		total_bad += n_bad
+		sigmas.append(sigma)
+		trace_ids.append(tr_filt.id)
+
+	min_npts = min(tr.stats.npts for tr in preprocessed)
+	mat = np.zeros((len(preprocessed), min_npts), dtype=np.float64)
+	for i, tr in enumerate(preprocessed):
+		x = tr.data[:min_npts].astype(np.float64, copy=False)
+		scale = np.std(x)
+		if not np.isfinite(scale) or scale <= 0:
+			scale = 1.0
+		# Normalize each trace so a single noisy station does not dominate.
+		mat[i, :] = x / scale
+
+	# Mean absolute amplitude is robust for multi-trace event enhancement.
+	agg = np.mean(np.abs(mat), axis=0)
+	ref_tr = preprocessed[0].copy()
+	ref_tr.data = agg.astype(ref_tr.data.dtype, copy=False)
+	ref_tr.stats.npts = min_npts
+
+	meta = {
+		"trace_count": len(preprocessed),
+		"trace_ids": trace_ids,
+		"preprocessed_traces": preprocessed,
+		"bad_samples_total": total_bad,
+		"sigma_median": float(np.median(sigmas)) if sigmas else 0.0,
+	}
+	return ref_tr, meta
+
+
+def filter_events(events, fs, min_duration_sec, min_gap_sec):
+	"""Filter short/noisy triggers and merge triggers that are too close."""
+	if len(events) == 0:
+		return events
+
+	min_samples = int(min_duration_sec * fs)
+	min_gap_samples = int(min_gap_sec * fs)
+
+	filtered = []
+	for start_idx, end_idx in events:
+		if int(end_idx) - int(start_idx) < min_samples:
+			continue
+
+		if not filtered:
+			filtered.append([int(start_idx), int(end_idx)])
+			continue
+
+		prev_start, prev_end = filtered[-1]
+		if int(start_idx) - prev_end <= min_gap_samples:
+			# Merge nearby triggers into one event window.
+			filtered[-1][1] = max(prev_end, int(end_idx))
+		else:
+			filtered.append([int(start_idx), int(end_idx)])
+
+	return np.array(filtered, dtype=int)
+
+
+def apply_refractory(events, fs, refractory_sec):
+	"""Suppress triggers in a short refractory window after each accepted event."""
+	if len(events) == 0:
+		return events
+
+	refractory_samples = int(refractory_sec * fs)
+	accepted = []
+	next_allowed_start = -1
+
+	for start_idx, end_idx in events:
+		start_idx = int(start_idx)
+		end_idx = int(end_idx)
+		if start_idx < next_allowed_start:
+			continue
+		accepted.append([start_idx, end_idx])
+		next_allowed_start = end_idx + refractory_samples
+
+	return np.array(accepted, dtype=int)
+
+
+def save_event_csv(csv_path, trace_id, tr, events):
+	with csv_path.open("w", newline="", encoding="utf-8") as f:
+		writer = csv.writer(f)
+		writer.writerow(["trace_id", "start_time_utc", "end_time_utc", "duration_sec"]) 
+		fs = float(tr.stats.sampling_rate)
+		for start_idx, end_idx in events:
+			t0 = tr.stats.starttime + (int(start_idx) / fs)
+			t1 = tr.stats.starttime + (int(end_idx) / fs)
+			writer.writerow([trace_id, t0.isoformat(), t1.isoformat(), f"{(t1 - t0):.3f}"])
+
+
+def save_per_trace_event_csv(csv_path, rows):
+	"""Save per-trace detection events into one table."""
+	with csv_path.open("w", newline="", encoding="utf-8") as f:
+		writer = csv.writer(f)
+		writer.writerow(["trace_id", "start_time_utc", "end_time_utc", "duration_sec", "event_count_trace"])
+		for row in rows:
+			writer.writerow(row)
+
+
+def main():
+	parser = argparse.ArgumentParser(
+		description="MiniSEED preprocess + STA/LTA automatic event marking."
+	)
+	parser.add_argument(
+		"--mseed",
+		default=r"D:\repo\data\Stanford 2019,03,02\Earthquake data\NC.JSFB..EHZ__20190302T000000Z__20190303T000000Z.mseed",
+		help="Path to input .mseed file",
+	)
+	parser.add_argument(
+		"--out",
+		default=r"D:\repo\figures\miniseed_event_marked.png",
+		help="Path to output figure",
+	)
+	parser.add_argument(
+		"--csv-out",
+		default=r"D:\repo\output\miniseed_detected_events.csv",
+		help="Path to output event csv",
+	)
+	parser.add_argument(
+		"--per-trace-csv-out",
+		default=r"D:\repo\output\miniseed_detected_events_per_trace.csv",
+		help="Path to output per-trace event csv",
+	)
+	parser.add_argument(
+		"--fmin",
+		type=float,
+		default=1.0,
+		help="Bandpass low corner (Hz)",
+		#这里是频道下限
+	)
+	parser.add_argument(
+		"--fmax",
+		type=float,
+		default=20.0,
+		#这里是频道上限
+		help="Bandpass high corner (Hz)",
+	)
+	parser.add_argument(
+		"--sta",
+		type=float,
+		default=3.0,
+		help="STA window in seconds",
+	)
+	parser.add_argument(
+		"--lta",
+		type=float,
+		default=30.0,
+		help="LTA window in seconds",
+	)
+	parser.add_argument(
+		"--thr-on",
+
+		type=float,
+		default=7.0,
+		help="Trigger on threshold",
+		#仅用作初步测试，实际应用中可能需要根据数据特征调整此值以平衡漏检和误检率。
+	)
+	parser.add_argument(
+		"--thr-off",
+		type=float,
+		default=4.0,
+		help="Trigger off threshold",
+		#仅用作初步测试
+	)
+	parser.add_argument(
+		"--clip-abs",
+		type=float,
+		default=5000.0,
+		help="Absolute clipping threshold. Samples above this are replaced by interpolation.",
+	)
+	parser.add_argument(
+		"--mad-k",
+		type=float,
+		default=5.0,
+		help="MAD-based spike threshold factor (suggested 3-5 for aggressive denoise).",
+	)
+	parser.add_argument(
+		"--notch-freq",
+		type=float,
+		default=0.0,
+		help="Optional notch center frequency in Hz (0 disables notch).",
+	)
+	parser.add_argument(
+		"--notch-width",
+		type=float,
+		default=1.0,
+		help="Notch half-width in Hz for bandstop (used with --notch-freq).",
+	)
+	parser.add_argument(
+		"--min-duration",
+		type=float,
+		default=0.2,
+		help="Minimum event duration (s) after STA/LTA trigger",
+	)
+	parser.add_argument(
+		"--min-gap",
+		type=float,
+		default=1.0,
+		help="Minimum gap (s) between adjacent events; closer ones are merged",
+	)
+	parser.add_argument(
+		"--refractory",
+		type=float,
+		default=2.0,
+		help="Post-trigger suppression period in seconds",
+	)
+	parser.add_argument(
+		"--show",
+		action="store_true",
+		help="Show interactive window (may fail on some Windows setups)",
+	)
+	args = parser.parse_args()
+
+	mseed_path = Path(args.mseed)
+	if not mseed_path.exists():
+		raise FileNotFoundError(f"File not found: {mseed_path}")
+
+	out_path = Path(args.out)
+	out_path.parent.mkdir(parents=True, exist_ok=True)
+	csv_path = Path(args.csv_out)
+	csv_path.parent.mkdir(parents=True, exist_ok=True)
+	per_trace_csv_path = Path(args.per_trace_csv_out)
+	per_trace_csv_path.parent.mkdir(parents=True, exist_ok=True)
+
+	st = read(str(mseed_path))
+	st.merge(method=1, fill_value="interpolate")
+	print(st)
+
+	if len(st) == 0:
+		raise RuntimeError("No traces found in mseed file.")
+
+	tr0, agg_meta = build_multi_trace_series(
+		st,
+		fmin=args.fmin,
+		fmax=args.fmax,
+		clip_abs=args.clip_abs,
+		mad_k=args.mad_k,
+		notch_freq=args.notch_freq,
+		notch_width=args.notch_width,
+	)
+	cft, events = detect_from_series(
+		tr0.data,
+		fs=float(tr0.stats.sampling_rate),
+		sta_sec=args.sta,
+		lta_sec=args.lta,
+		thr_on=args.thr_on,
+		thr_off=args.thr_off,
+	)
+	events = filter_events(
+		events,
+		fs=float(tr0.stats.sampling_rate),
+		min_duration_sec=args.min_duration,
+		min_gap_sec=args.min_gap,
+	)
+	events = apply_refractory(
+		events,
+		fs=float(tr0.stats.sampling_rate),
+		refractory_sec=args.refractory,
+	)
+
+	# Per-trace independent detections for diagnostic comparison.
+	per_trace_rows = []
+	for tr in agg_meta["preprocessed_traces"]:
+		tr_cft, tr_events = detect_from_series(
+			tr.data,
+			fs=float(tr.stats.sampling_rate),
+			sta_sec=args.sta,
+			lta_sec=args.lta,
+			thr_on=args.thr_on,
+			thr_off=args.thr_off,
+		)
+		_ = tr_cft  # keep explicit to show intentional diagnostic branch
+		tr_events = filter_events(
+			tr_events,
+			fs=float(tr.stats.sampling_rate),
+			min_duration_sec=args.min_duration,
+			min_gap_sec=args.min_gap,
+		)
+		tr_events = apply_refractory(
+			tr_events,
+			fs=float(tr.stats.sampling_rate),
+			refractory_sec=args.refractory,
+		)
+		count_this_trace = len(tr_events)
+		for start_idx, end_idx in tr_events:
+			fs = float(tr.stats.sampling_rate)
+			t0 = tr.stats.starttime + (int(start_idx) / fs)
+			t1 = tr.stats.starttime + (int(end_idx) / fs)
+			per_trace_rows.append([
+				tr.id,
+				t0.isoformat(),
+				t1.isoformat(),
+				f"{(t1 - t0):.3f}",
+				count_this_trace,
+			])
+
+	save_event_csv(csv_path, "MULTI_TRACE_AGG", tr0, events)
+	save_per_trace_event_csv(per_trace_csv_path, per_trace_rows)
+
+	t = np.arange(tr0.stats.npts) / float(tr0.stats.sampling_rate)
+	fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
+
+	ax1.plot(t, tr0.data, color="black", linewidth=0.8)
+	ax1.set_title(
+		f"Multi-Trace Aggregated Signal ({args.fmin:g}-{args.fmax:g} Hz), traces={agg_meta['trace_count']}"
+	)
+	ax1.set_ylabel("Amplitude")
+
+	for start_idx, end_idx in events:
+		ts = int(start_idx) / float(tr0.stats.sampling_rate)
+		te = int(end_idx) / float(tr0.stats.sampling_rate)
+		ax1.axvline(ts, color="red", alpha=0.8, linewidth=1.0)
+		ax1.axvline(te, color="orange", alpha=0.6, linewidth=0.8, linestyle="--")
+
+	ax2.plot(t, cft, color="tab:blue", linewidth=0.8)
+	ax2.axhline(args.thr_on, color="red", linestyle="--", linewidth=1.0, label="thr_on")
+	ax2.axhline(args.thr_off, color="orange", linestyle="--", linewidth=1.0, label="thr_off")
+	ax2.set_title("STA/LTA Characteristic Function")
+	ax2.set_ylabel("STA/LTA")
+	ax2.set_xlabel("Time (s)")
+	ax2.legend()
+
+	fig.tight_layout()
+
+	if args.show:
+		plt.show()
+	else:
+		fig.savefig(out_path, dpi=180)
+		print(f"Saved figure: {out_path}")
+
+	plt.close(fig)
+	print(
+		f"Aggregation stats: traces={agg_meta['trace_count']}, "
+		f"bad_samples_total={agg_meta['bad_samples_total']}, "
+		f"sigma_median={agg_meta['sigma_median']:.3f}"
+	)
+	print(f"Trace IDs: {', '.join(agg_meta['trace_ids'])}")
+	print(f"Detected events: {len(events)}")
+	print(f"Saved event table: {csv_path}")
+	print(f"Saved per-trace event table: {per_trace_csv_path}")
+
+
+if __name__ == "__main__":
+	main()
